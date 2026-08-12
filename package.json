@@ -5,6 +5,7 @@
   "description": "BUY:OK - 이거 지금 사도 될까? 소비 플래너",
   "scripts": {
     "dev": "vercel dev",
+    "start": "node server.js",
     "test:calc": "node scripts/test-calc.js"
   },
   "dependencies": {
