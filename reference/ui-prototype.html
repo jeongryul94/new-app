@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>BUY:OK — 이거 지금 사도 될까?</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+  :root{
+    --purple-deep:#6C5CE7;
+    --purple-soft:#8C7AE6;
+    --purple-mist:#EFECFD;
+    --bg-ivory:#F8F9FA;
+    --bg-grey:#F1F3F5;
+    --card:#FFFFFF;
+    --ink:#2D3436;
+    --ink-soft:#636E72;
+    --ink-faint:#B2B8BD;
+    --ok:#00B894;
+    --ok-soft:#D7F5EC;
+    --warn:#F0932B;
+    --warn-soft:#FDECD8;
+    --hold:#EE5253;
+    --hold-soft:#FCE1E1;
+  }
+  *{ -webkit-tap-highlight-color: transparent; box-sizing:border-box; }
+  html,body{ font-family:'Pretendard', -apple-system, sans-serif; background:#E9EAEE; }
+  .num{ font-family:'Sora','Pretendard',sans-serif; font-variant-numeric: tabular-nums; letter-spacing:-0.02em; }
+
+  .device{
+    width:375px; height:812px; background:var(--bg-ivory);
+    border-radius:48px; box-shadow: 0 30px 80px -20px rgba(45,52,54,0.35), 0 0 0 12px #16151A, 0 0 0 13px #2c2b33;
+    overflow:hidden; position:relative; display:flex; flex-direction:column;
+  }
+  .notch{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:120px; height:26px; background:#16151A; border-radius:0 0 18px 18px; z-index:50;
+  }
+  .screens{ flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; position:relative; }
+  .screens::-webkit-scrollbar{ display:none; }
+  .screen{ display:none; min-height:100%; padding-bottom:14px; }
+  .screen.active{ display:block; animation: fadeSlide .38s cubic-bezier(.2,.8,.2,1); }
+  @keyframes fadeSlide{ from{ opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .status-bar{ height:46px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 26px 8px; font-size:13px; font-weight:600; color:var(--ink); position:relative; z-index:40;}
+
+  .tabbar{
+    display:flex; align-items:center; justify-content:space-around;
+    padding:10px 6px 22px; background:rgba(255,255,255,0.92); backdrop-filter: blur(14px);
+    border-top:1px solid #ECECEF; position:relative; z-index:40;
+  }
+  .tab-btn{ display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--ink-faint); font-size:10.5px; font-weight:600; width:64px; padding:4px 0; border:none; background:none; transition:.2s; }
+  .tab-btn i{ font-size:18px; }
+  .tab-btn.active{ color:var(--purple-deep); }
+
+  .btn-primary{
+    background:linear-gradient(135deg, var(--purple-deep), var(--purple-soft));
+    color:#fff; font-weight:700; border-radius:18px; box-shadow:0 12px 24px -8px rgba(108,92,231,0.55);
+    transition:transform .15s ease, box-shadow .15s ease; border:none; cursor:pointer;
+  }
+  .btn-primary:active{ transform:scale(.97); box-shadow:0 6px 14px -6px rgba(108,92,231,0.5); }
+  .btn-primary:disabled{ opacity:.5; box-shadow:none; }
+  .btn-ghost{ background:var(--purple-mist); color:var(--purple-deep); font-weight:700; border-radius:18px; border:none; cursor:pointer; }
+  .btn-ghost:active{ transform:scale(.97); }
+  .btn-danger-ghost{ background:var(--hold-soft); color:var(--hold); font-weight:700; border-radius:14px; border:none; cursor:pointer; }
+
+  .card{ background:var(--card); border-radius:22px; box-shadow: 0 2px 12px rgba(45,52,54,0.06); }
+
+  .tag{ display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:100px; font-size:13px; font-weight:800; }
+  .tag-ok{ background:var(--ok-soft); color:var(--ok); }
+  .tag-warn{ background:var(--warn-soft); color:var(--warn); }
+  .tag-hold{ background:var(--hold-soft); color:var(--hold); }
+
+  .field{ width:100%; background:var(--bg-grey); border:1.5px solid transparent; border-radius:16px; padding:14px 16px; font-size:15px; font-weight:600; color:var(--ink); transition:.15s; }
+  .field:focus{ outline:none; border-color:var(--purple-soft); background:#fff; }
+  label.flabel{ font-size:12.5px; font-weight:700; color:var(--ink-soft); margin-bottom:7px; display:block; }
+  .section-label{ font-size:12.5px; font-weight:800; color:var(--ink-soft); margin-bottom:12px; }
+
+  /* Signature element: liquid gauge */
+  .gauge-wrap{ position:relative; width:180px; height:180px; margin:0 auto; }
+  .gauge-wrap svg{ position:absolute; inset:0; transform:rotate(-90deg); }
+  .liquid-mask circle{ transition: stroke-dashoffset 1.1s cubic-bezier(.2,.9,.25,1); }
+  .gauge-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+  .wave-blob{ position:relative; width:132px; height:132px; border-radius:50%; overflow:hidden; background:#fff; box-shadow: inset 0 0 0 1px #EFECFD; }
+  .wave-fill{ position:absolute; left:-25%; width:150%; height:150%; background: linear-gradient(180deg, var(--purple-soft), var(--purple-deep)); border-radius:42%; animation: spin 7s linear infinite; transition: background .4s ease; }
+  .wave-fill.slow{ opacity:.55; animation-duration:11s; animation-direction:reverse; }
+  @keyframes spin{ from{ transform: rotate(0deg);} to{ transform: rotate(360deg);} }
+
+  .roadmap-line{ position:absolute; left:19px; top:8px; bottom:8px; width:2px; background:linear-gradient(180deg, var(--purple-deep), var(--purple-mist)); }
+  .roadmap-dot{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; z-index:2; flex-shrink:0; }
+
+  .progress-track{ height:10px; border-radius:100px; background:var(--bg-grey); overflow:hidden; position:relative; }
+  .progress-fill{ height:100%; border-radius:100px; transition: width 1s cubic-bezier(.2,.9,.25,1); }
+
+  .chip{ font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:12px; background:var(--bg-grey); color:var(--ink-soft); border:none; cursor:pointer; transition:.15s; }
+  .chip.selected{ background:var(--purple-deep); color:#fff; }
+
+  .quick-cat{ display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 4px; border-radius:16px; background:var(--bg-grey); border:none; cursor:pointer; transition:.15s; }
+  .quick-cat:active{ transform:scale(.94); background:var(--purple-mist); }
+  .quick-cat .emoji{ font-size:20px; }
+  .quick-cat .lbl{ font-size:11px; font-weight:700; color:var(--ink-soft); }
+
+  /* modal */
+  .modal-overlay{ position:absolute; inset:0; background:rgba(45,52,54,0.45); display:flex; align-items:flex-end; justify-content:center; z-index:200; opacity:1; transition:opacity .2s ease; }
+  .modal-overlay.hidden{ opacity:0; pointer-events:none; }
+  .modal-card{ width:100%; max-height:88%; overflow-y:auto; background:#fff; border-radius:26px 26px 0 0; padding:24px 22px 30px; animation: slideUp .28s cubic-bezier(.2,.9,.25,1); }
+  @keyframes slideUp{ from{ transform:translateY(40px); opacity:.4; } to{ transform:translateY(0); opacity:1; } }
+  .modal-handle{ width:36px; height:4px; border-radius:100px; background:#E3E5E8; margin:0 auto 16px; }
+
+  /* toast */
+  .toast{ position:absolute; left:50%; bottom:104px; transform:translate(-50%,10px); background:var(--ink); color:#fff; font-size:12.5px; font-weight:700; padding:11px 18px; border-radius:100px; opacity:0; pointer-events:none; transition:.25s ease; z-index:300; white-space:nowrap; box-shadow:0 10px 24px -8px rgba(0,0,0,.35); }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  .toast.hold{ background:var(--hold); }
+
+  ::selection{ background: var(--purple-mist); }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center py-10">
+
+<div class="device" id="device">
+  <div class="notch"></div>
+  <div class="status-bar">
+    <span>9:41</span>
+    <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[11px]"></i><i class="fa-solid fa-wifi text-[11px]"></i><i class="fa-solid fa-battery-full text-[13px]"></i></span>
+  </div>
+
+  <div class="screens" id="screens">
+
+    <!-- SCREEN 1: 시뮬레이터 입력 -->
+    <section class="screen" id="screen-sim">
+      <div class="px-6 pt-2 pb-6">
+        <p class="text-[13px] font-bold text-[color:var(--purple-deep)] mb-1 tracking-tight">BUY:OK</p>
+        <h1 class="text-[26px] font-extrabold text-[color:var(--ink)] leading-tight mb-2">이거 지금<br/>사도 될까?</h1>
+        <p class="text-[13.5px] text-[color:var(--ink-soft)] leading-relaxed mb-7">참지 말고 물어보세요. 목표를 지키면서<br/>살 수 있는 가장 빠른 타이밍을 찾아드릴게요.</p>
+
+        <div class="card p-5 mb-4">
+          <label class="flabel">사고 싶은 상품</label>
+          <input id="simName" type="text" class="field mb-4" placeholder="예: 맥북 프로 M3" value="맥북 프로 M3" />
+          <label class="flabel">예상 가격</label>
+          <div class="relative">
+            <input id="simPrice" type="text" inputmode="numeric" class="field pr-10 num" value="2,500,000" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[14px] font-bold text-[color:var(--ink-faint)]">원</span>
+          </div>
+        </div>
+
+        <div class="card p-5 mb-6">
+          <p class="text-[12.5px] font-bold text-[color:var(--ink-soft)] mb-3">현재 이번 달 상태</p>
+          <div class="flex justify-between items-center text-[13.5px] mb-2">
+            <span class="text-[color:var(--ink-soft)]">이번 달 실제 가용액</span>
+            <span class="font-bold num" id="simAvailPreview">—</span>
+          </div>
+          <div class="flex justify-between items-center text-[13.5px]">
+            <span class="text-[color:var(--ink-soft)]">누적 변동 지출</span>
+            <span class="font-bold num" id="simSpentPreview">—</span>
+          </div>
+        </div>
+
+        <button class="btn-primary w-full py-4 text-[15.5px]" onclick="runAnalysis()">
+          <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>분석 시작하기
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: 홈 -->
+    <section class="screen" id="screen-home">
+      <div class="px-6 pt-2 pb-6">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="text-[12.5px] font-bold text-[color:var(--purple-deep)]">BUY:OK</p>
+            <h1 class="text-[20px] font-extrabold text-[color:var(--ink)]">안녕하세요 👋</h1>
+          </div>
+          <button class="w-10 h-10 rounded-full bg-[color:var(--purple-mist)] flex items-center justify-center text-[color:var(--purple-deep)]" onclick="showScreen('settings')">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+        </div>
+
+        <div class="card p-6 mb-4 text-center">
+          <p class="text-[12.5px] font-bold text-[color:var(--ink-soft)] mb-4">이번 달 남은 소비 여력</p>
+          <div class="gauge-wrap mb-3">
+            <svg viewBox="0 0 180 180" width="180" height="180">
+              <circle cx="90" cy="90" r="80" fill="none" stroke="#F1F3F5" stroke-width="14"/>
+              <circle id="homeGaugeRing" class="liquid-mask" cx="90" cy="90" r="80" fill="none" stroke="url(#gradPurple)" stroke-width="14" stroke-linecap="round" stroke-dasharray="502.4" stroke-dashoffset="502.4"/>
+              <defs>
+                <linearGradient id="gradPurple" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#8C7AE6"/>
+                  <stop offset="100%" stop-color="#6C5CE7"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="gauge-center">
+              <div class="wave-blob">
+                <div class="wave-fill"></div>
+                <div class="wave-fill slow"></div>
+              </div>
+            </div>
+          </div>
+          <p class="num text-[26px] font-extrabold text-[color:var(--ink)] leading-none" id="homeAvailAmount">0원</p>
+          <p class="text-[12px] text-[color:var(--ink-faint)] mt-1.5">저축 목표 <span id="homeSavingGoal" class="font-bold text-[color:var(--ink-soft)]">-</span> 확보 후 남은 금액</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="card p-4">
+            <p class="text-[11.5px] font-bold text-[color:var(--ink-soft)] mb-1">월 수입</p>
+            <p class="num text-[15px] font-extrabold text-[color:var(--ink)]" id="homeIncome">-</p>
+          </div>
+          <div class="card p-4">
+            <p class="text-[11.5px] font-bold text-[color:var(--ink-soft)] mb-1">고정+저축</p>
+            <p class="num text-[15px] font-extrabold text-[color:var(--ink)]" id="homeFixedSave">-</p>
+          </div>
+          <div class="card p-4">
+            <p class="text-[11.5px] font-bold text-[color:var(--ink-soft)] mb-1">누적 변동지출</p>
+            <p class="num text-[15px] font-extrabold text-[color:var(--ink)]" id="homeSpent">-</p>
+          </div>
+          <div class="card p-4">
+            <p class="text-[11.5px] font-bold text-[color:var(--ink-soft)] mb-1">다음 달 예상 가용액</p>
+            <p class="num text-[15px] font-extrabold text-[color:var(--purple-deep)]" id="homeNextAvail">-</p>
+          </div>
+        </div>
+
+        <button class="btn-primary w-full py-4 text-[15px] mb-5" onclick="showScreen('sim')">
+          <i class="fa-solid fa-magnifying-glass mr-2"></i>이거 지금 사도 될까? 분석하기
+        </button>
+
+        <!-- 퀵 액션: 빠른 지출 추가 -->
+        <div class="card p-5 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <p class="section-label mb-0">빠른 지출 추가</p>
+            <span class="text-[10.5px] font-bold text-[color:var(--ink-faint)]">탭해서 바로 기록</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2.5">
+            <button class="quick-cat" onclick="openQuickAdd('식비','🍜')"><span class="emoji">🍜</span><span class="lbl">식비</span></button>
+            <button class="quick-cat" onclick="openQuickAdd('교통','🚌')"><span class="emoji">🚌</span><span class="lbl">교통</span></button>
+            <button class="quick-cat" onclick="openQuickAdd('쇼핑','🛍️')"><span class="emoji">🛍️</span><span class="lbl">쇼핑</span></button>
+            <button class="quick-cat" onclick="openQuickAdd('기타','✨')"><span class="emoji">✨</span><span class="lbl">기타</span></button>
+          </div>
+        </div>
+
+        <!-- 최근 지출 로그 -->
+        <div id="expenseLogWrap"></div>
+
+        <!-- 예정된 목표 / 리마인더 -->
+        <div id="reminderWrap"></div>
+
+        <div class="card p-4 flex items-center gap-3 mt-2" onclick="showScreen('report')" style="cursor:pointer">
+          <div class="w-9 h-9 rounded-full bg-[color:var(--purple-mist)] flex items-center justify-center text-[color:var(--purple-deep)] flex-shrink-0">
+            <i class="fa-solid fa-clock-rotate-left text-[13px]"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[13px] font-bold text-[color:var(--ink)] truncate" id="homeLastSimName">최근 분석: 맥북 프로 M3</p>
+            <p class="text-[11.5px] text-[color:var(--ink-faint)]">최근 리포트 다시 보기</p>
+          </div>
+          <i class="fa-solid fa-chevron-right text-[12px] text-[color:var(--ink-faint)]"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: 정밀 분석 리포트 -->
+    <section class="screen" id="screen-report">
+      <div class="px-6 pt-2 pb-6">
+        <div class="flex items-center gap-3 mb-5">
+          <button class="w-9 h-9 rounded-full bg-white shadow flex items-center justify-center text-[color:var(--ink)]" onclick="showScreen('home')">
+            <i class="fa-solid fa-chevron-left text-[13px]"></i>
+          </button>
+          <div>
+            <p class="text-[12px] font-bold text-[color:var(--ink-faint)]">정밀 분석 리포트</p>
+            <h1 class="text-[17px] font-extrabold text-[color:var(--ink)]" id="reportProductName">맥북 프로 M3</h1>
+          </div>
+        </div>
+
+        <div class="card p-6 mb-4 text-center">
+          <span class="tag mb-4" id="reportTag">판단 중</span>
+          <p class="num text-[24px] font-extrabold text-[color:var(--ink)]" id="reportPrice">2,500,000원</p>
+          <p class="text-[12px] text-[color:var(--ink-faint)] mt-1 mb-5">희망 구매 금액</p>
+
+          <div class="text-left">
+            <div class="flex justify-between text-[12px] font-bold text-[color:var(--ink-soft)] mb-1.5">
+              <span>내 가용 자금</span>
+              <span id="reportGaugeLabel">0원 / 0원</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="reportProgressFill" style="width:0%; background:var(--purple-deep);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5 mb-4" style="background:linear-gradient(135deg,#6C5CE7,#8C7AE6); box-shadow:0 14px 28px -12px rgba(108,92,231,.55);">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <i class="fa-solid fa-sparkles text-white text-[13px]"></i>
+            </div>
+            <p class="text-white text-[14px] font-semibold leading-relaxed" id="reportCoachMsg">
+              분석 결과를 기다리는 중입니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 mb-5">
+          <div class="card p-3.5 text-center">
+            <p class="text-[10.5px] font-bold text-[color:var(--ink-faint)] mb-1">이번 달 가용</p>
+            <p class="num text-[13px] font-extrabold text-[color:var(--ink)]" id="statNow">-</p>
+          </div>
+          <div class="card p-3.5 text-center">
+            <p class="text-[10.5px] font-bold text-[color:var(--ink-faint)] mb-1">부족 금액</p>
+            <p class="num text-[13px] font-extrabold text-[color:var(--hold)]" id="statShort">-</p>
+          </div>
+          <div class="card p-3.5 text-center">
+            <p class="text-[10.5px] font-bold text-[color:var(--ink-faint)] mb-1">추천 대기</p>
+            <p class="num text-[13px] font-extrabold text-[color:var(--purple-deep)]" id="statMonths">-</p>
+          </div>
+        </div>
+
+        <p class="text-[13px] font-extrabold text-[color:var(--ink)] mb-3">이렇게 사보는 건 어때요? <span class="text-[11px] font-bold text-[color:var(--ink-faint)]">탭해서 바로 적용</span></p>
+        <div class="space-y-2.5 mb-2" id="altOptions"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: 재무 로드맵 (분석 탭) -->
+    <section class="screen" id="screen-roadmap">
+      <div class="px-6 pt-2 pb-6">
+        <p class="text-[12.5px] font-bold text-[color:var(--purple-deep)] mb-1">분석</p>
+        <h1 class="text-[21px] font-extrabold text-[color:var(--ink)] mb-1">재무 로드맵</h1>
+        <p class="text-[13px] text-[color:var(--ink-soft)] mb-6">목표를 지키면서 구매를 완성하는 여정이에요.</p>
+
+        <div class="card p-5 mb-6 relative overflow-hidden" id="roadmapWrap">
+          <!-- roadmap items injected -->
+        </div>
+
+        <p class="text-[13px] font-extrabold text-[color:var(--ink)] mb-3">최근 AI 조언</p>
+        <div class="card p-5 mb-3 flex gap-3">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:var(--purple-mist)">
+            <i class="fa-solid fa-lightbulb text-[color:var(--purple-deep)] text-[14px]"></i>
+          </div>
+          <p class="text-[13px] leading-relaxed text-[color:var(--ink)] font-medium" id="adviceCard1">
+            이번 달 변동 지출을 조금만 줄이면 저축 목표도, 원하는 소비도 놓치지 않을 수 있어요.
+          </p>
+        </div>
+        <div class="card p-5 flex gap-3">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:var(--ok-soft)">
+            <i class="fa-solid fa-piggy-bank text-[color:var(--ok)] text-[14px]"></i>
+          </div>
+          <p class="text-[13px] leading-relaxed text-[color:var(--ink)] font-medium" id="adviceCard2">
+            저축 목표를 8개월째 유지 중이에요. 지금 페이스라면 목표 달성이 문제없어 보여요.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: 설정 -->
+    <section class="screen" id="screen-settings">
+      <div class="px-6 pt-2 pb-6">
+        <p class="text-[12.5px] font-bold text-[color:var(--purple-deep)] mb-1">설정</p>
+        <h1 class="text-[21px] font-extrabold text-[color:var(--ink)] mb-6">재정 기본 데이터</h1>
+
+        <div class="card p-5 mb-4 space-y-4">
+          <div>
+            <label class="flabel">월 수입</label>
+            <div class="relative"><input id="cfgIncome" type="text" inputmode="numeric" class="field pr-10 num" value="2,800,000"/><span class="unit-suffix">원</span></div>
+          </div>
+          <div>
+            <label class="flabel">고정 지출 (월세, 통신비 등)</label>
+            <div class="relative"><input id="cfgFixed" type="text" inputmode="numeric" class="field pr-10 num" value="1,500,000"/><span class="unit-suffix">원</span></div>
+          </div>
+          <div>
+            <label class="flabel">월 저축 목표</label>
+            <div class="relative"><input id="cfgSaving" type="text" inputmode="numeric" class="field pr-10 num" value="500,000"/><span class="unit-suffix">원</span></div>
+          </div>
+          <div>
+            <label class="flabel">이번 달 누적 변동 지출</label>
+            <div class="relative"><input id="cfgSpent" type="text" inputmode="numeric" class="field pr-10 num" value="480,000"/><span class="unit-suffix">원</span></div>
+          </div>
+        </div>
+
+        <div class="card p-4 mb-5 flex items-start gap-3">
+          <i class="fa-solid fa-circle-info text-[color:var(--purple-deep)] mt-0.5"></i>
+          <p class="text-[12px] leading-relaxed text-[color:var(--ink-soft)]">
+            변동 지출을 제외한 다음 달 가용액은 <span class="font-bold text-[color:var(--ink)]">월 수입 − (고정 지출 + 저축 목표)</span> 로 자동 계산돼요.
+          </p>
+        </div>
+
+        <button class="btn-primary w-full py-4 text-[15px]" onclick="saveSettings()">
+          <i class="fa-solid fa-check mr-2"></i>저장하고 반영하기
+        </button>
+
+        <button class="btn-danger-ghost w-full py-3.5 text-[13.5px] mt-3" onclick="confirmResetAll()">
+          <i class="fa-solid fa-rotate-left mr-2"></i>지출 기록·리마인더 초기화
+        </button>
+        <p class="text-center text-[12px] text-[color:var(--ok)] font-bold mt-3 opacity-0 transition-opacity" id="savedToast">저장되었습니다 ✓</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- modal -->
+  <div class="modal-overlay hidden" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <!-- toast -->
+  <div class="toast" id="toast"></div>
+
+  <div class="tabbar">
+    <button class="tab-btn" data-tab="home" onclick="showScreen('home')"><i class="fa-solid fa-house"></i>홈</button>
+    <button class="tab-btn" data-tab="roadmap" onclick="showScreen('roadmap')"><i class="fa-solid fa-chart-line"></i>분석</button>
+    <button class="tab-btn" data-tab="sim" onclick="showScreen('sim')"><i class="fa-solid fa-wand-magic-sparkles"></i>시뮬레이터</button>
+    <button class="tab-btn" data-tab="settings" onclick="showScreen('settings')"><i class="fa-solid fa-gear"></i>설정</button>
+  </div>
+</div>
+
+<style>.unit-suffix{ position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:14px; font-weight:800; color:var(--ink-faint); }</style>
+
+<script>
+  // ---------- state ----------
+  let state = {
+    income: 2800000,
+    fixed: 1500000,
+    savingGoal: 500000,
+    spent: 480000,
+    lastSim: { name: '맥북 프로 M3', price: 2500000 },
+    expenseLog: [],   // {id, category, emoji, amount, time}
+    reminders: []      // {id, name, monthlyAmount, monthsTotal, monthsLeft}
+  };
+  let currentAnalysis = null; // {name, price, r}
+  let logIdSeq = 1, reminderIdSeq = 1;
+
+  const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+  const parseNum = str => Number(String(str).replace(/[^0-9-]/g,'')) || 0;
+
+  function attachNumberFormatting(id){
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      const raw = parseNum(el.value);
+      el.value = raw ? raw.toLocaleString('ko-KR') : '';
+    });
+  }
+  ['simPrice','cfgIncome','cfgFixed','cfgSaving','cfgSpent'].forEach(attachNumberFormatting);
+
+  // ---------- toast ----------
+  function showToast(msg, type='ok'){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (type==='hold' ? ' hold' : '');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ---------- modal ----------
+  function openModal(html){
+    document.getElementById('modalCard').innerHTML = '<div class="modal-handle"></div>' + html;
+    document.getElementById('modalOverlay').classList.remove('hidden');
+  }
+  function closeModal(){
+    document.getElementById('modalOverlay').classList.add('hidden');
+  }
+
+  // ---------- navigation ----------
+  function showScreen(name){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.getElementById('screens').scrollTop = 0;
+    if(name === 'home') refreshHome();
+    if(name === 'roadmap') refreshRoadmap();
+    if(name === 'sim') refreshSimPreview();
+  }
+
+  // ---------- core calc ----------
+  function monthlyAvailable(){
+    return state.income - state.fixed - state.savingGoal;
+  }
+  function availableNow(){
+    return state.income - state.fixed - state.savingGoal - state.spent;
+  }
+
+  function analyze(price){
+    const avail = availableNow();
+    const nextAvail = monthlyAvailable();
+    const remaining = avail - price;
+
+    if (remaining >= 0){
+      return { status:'ok', monthsNeeded:0, avail, nextAvail, remaining, shortfall:0 };
+    }
+    let cumulative = avail;
+    let months = 0;
+    while (cumulative < price && months < 24){
+      months++;
+      cumulative += nextAvail;
+    }
+    const status = (months <= 2 && nextAvail > 0) ? 'conditional' : 'hold';
+    return { status, monthsNeeded: months, avail, nextAvail, remaining, shortfall: price - avail };
+  }
+
+  // ---------- screen: sim preview ----------
+  function refreshSimPreview(){
+    document.getElementById('simAvailPreview').textContent = won(availableNow());
+    document.getElementById('simSpentPreview').textContent = won(state.spent);
+  }
+
+  function runAnalysis(){
+    const name = document.getElementById('simName').value.trim() || '이 상품';
+    const price = parseNum(document.getElementById('simPrice').value);
+    if (price <= 0){ document.getElementById('simPrice').focus(); return; }
+    state.lastSim = { name, price };
+    buildReport(name, price);
+    showScreen('report');
+  }
+
+  // ---------- screen: home ----------
+  function refreshHome(){
+    const avail = availableNow();
+    document.getElementById('homeAvailAmount').textContent = won(avail);
+    document.getElementById('homeSavingGoal').textContent = won(state.savingGoal);
+    document.getElementById('homeIncome').textContent = won(state.income);
+    document.getElementById('homeFixedSave').textContent = won(state.fixed + state.savingGoal);
+    document.getElementById('homeSpent').textContent = won(state.spent);
+    document.getElementById('homeNextAvail').textContent = won(monthlyAvailable());
+    document.getElementById('homeLastSimName').textContent = `최근 분석: ${state.lastSim.name}`;
+
+    const pool = Math.max(state.income - state.fixed - state.savingGoal, 1);
+    const ratio = Math.max(0, Math.min(1, avail / pool));
+    const circumference = 502.4;
+    const ring = document.getElementById('homeGaugeRing');
+    ring.style.strokeDashoffset = circumference * (1 - ratio);
+
+    const blob = document.querySelectorAll('.wave-fill');
+    const hue = ratio > 0.4 ? 'linear-gradient(180deg, var(--purple-soft), var(--purple-deep))' : (ratio > 0.15 ? 'linear-gradient(180deg,#F0932B,#e07b12)' : 'linear-gradient(180deg,#EE5253,#c93f40)');
+    blob.forEach(b => b.style.background = hue);
+
+    renderExpenseLog();
+    renderReminders();
+  }
+
+  // ---------- quick expense add ----------
+  const CATEGORY_PRESETS = [5000, 10000, 20000, 50000];
+
+  function openQuickAdd(category, emoji){
+    const presetsHtml = CATEGORY_PRESETS.map(p => `<button class="chip" onclick="setQuickAmount(${p})">${p.toLocaleString('ko-KR')}원</button>`).join('');
+    openModal(`
+      <p class="text-[15px] font-extrabold text-[color:var(--ink)] mb-1">${emoji} ${category} 지출 추가</p>
+      <p class="text-[12.5px] text-[color:var(--ink-soft)] mb-4">추가하면 이번 달 변동 지출에 바로 반영돼요.</p>
+      <label class="flabel">금액</label>
+      <div class="relative mb-3">
+        <input id="quickAmountInput" type="text" inputmode="numeric" class="field pr-10 num" placeholder="0" />
+        <span class="unit-suffix">원</span>
+      </div>
+      <div class="flex gap-2 flex-wrap mb-6">${presetsHtml}</div>
+      <div class="flex gap-2.5">
+        <button class="btn-ghost flex-1 py-3.5 text-[14px]" onclick="closeModal()">취소</button>
+        <button class="btn-primary flex-1 py-3.5 text-[14px]" onclick="confirmQuickAdd('${category}','${emoji}')">추가하기</button>
+      </div>
+    `);
+    setTimeout(() => document.getElementById('quickAmountInput').addEventListener('input', function(){
+      const raw = parseNum(this.value);
+      this.value = raw ? raw.toLocaleString('ko-KR') : '';
+    }), 0);
+  }
+  function setQuickAmount(v){
+    document.getElementById('quickAmountInput').value = v.toLocaleString('ko-KR');
+  }
+  function confirmQuickAdd(category, emoji){
+    const amount = parseNum(document.getElementById('quickAmountInput').value);
+    if (amount <= 0){ return; }
+    state.spent += amount;
+    state.expenseLog.unshift({ id: logIdSeq++, category, emoji, amount, time: '방금 전' });
+    if (state.expenseLog.length > 20) state.expenseLog.pop();
+    closeModal();
+    refreshHome();
+    showToast(`${emoji} ${category} ${won(amount)} 추가 완료`, 'ok');
+  }
+  function removeExpense(id){
+    const item = state.expenseLog.find(e => e.id === id);
+    if (!item) return;
+    state.spent = Math.max(0, state.spent - item.amount);
+    state.expenseLog = state.expenseLog.filter(e => e.id !== id);
+    refreshHome();
+    showToast('지출 기록을 삭제했어요', 'ok');
+  }
+  function renderExpenseLog(){
+    const wrap = document.getElementById('expenseLogWrap');
+    if (state.expenseLog.length === 0){ wrap.innerHTML = ''; return; }
+    const rows = state.expenseLog.slice(0,4).map(e => `
+      <div class="flex items-center gap-3 py-2.5">
+        <div class="w-8 h-8 rounded-full bg-[color:var(--bg-grey)] flex items-center justify-center text-[14px] flex-shrink-0">${e.emoji}</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[12.5px] font-bold text-[color:var(--ink)]">${e.category}</p>
+          <p class="text-[10.5px] text-[color:var(--ink-faint)]">${e.time}</p>
+        </div>
+        <p class="num text-[12.5px] font-extrabold text-[color:var(--ink)]">${won(e.amount)}</p>
+        <button onclick="removeExpense(${e.id})" class="w-6 h-6 rounded-full flex items-center justify-center text-[color:var(--ink-faint)]" style="background:var(--bg-grey)"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+      </div>`).join('<div class="border-t" style="border-color:#F1F1F3"></div>');
+    wrap.innerHTML = `
+      <div class="card p-5 mb-4">
+        <p class="section-label mb-2">최근 지출 기록</p>
+        <div>${rows}</div>
+      </div>`;
+  }
+
+  // ---------- reminders ----------
+  function renderReminders(){
+    const wrap = document.getElementById('reminderWrap');
+    if (state.reminders.length === 0){ wrap.innerHTML = ''; return; }
+    const rows = state.reminders.map(r => `
+      <div class="card p-4 mb-2.5 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:var(--purple-mist)">
+          <i class="fa-solid fa-bell text-[color:var(--purple-deep)] text-[13px]"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] font-bold text-[color:var(--ink)] truncate">${r.name}</p>
+          <p class="text-[11px] text-[color:var(--ink-faint)]">매달 ${won(r.monthlyAmount)} · ${r.monthsLeft}개월 남음</p>
+        </div>
+        <button onclick="cancelReminder(${r.id})" class="chip" style="padding:6px 10px;">취소</button>
+      </div>`).join('');
+    wrap.innerHTML = `<p class="section-label mt-1">예정된 목표</p>${rows}`;
+  }
+  function cancelReminder(id){
+    state.reminders = state.reminders.filter(r => r.id !== id);
+    refreshHome();
+    showToast('리마인더를 취소했어요', 'hold');
+  }
+
+  // ---------- screen: report ----------
+  function buildReport(name, price){
+    const r = analyze(price);
+    currentAnalysis = { name, price, r };
+
+    document.getElementById('reportProductName').textContent = name;
+    document.getElementById('reportPrice').textContent = won(price);
+
+    const tag = document.getElementById('reportTag');
+    const msg = document.getElementById('reportCoachMsg');
+    const fill = document.getElementById('reportProgressFill');
+    const gaugeLabel = document.getElementById('reportGaugeLabel');
+
+    const pool = Math.max(r.avail + Math.max(r.nextAvail,0)*2, price, 1);
+    const ratio = Math.max(0, Math.min(1, r.avail / pool));
+    gaugeLabel.textContent = `${won(Math.max(r.avail,0))} / ${won(price)}`;
+
+    if (r.status === 'ok'){
+      tag.className = 'tag tag-ok mb-4';
+      tag.innerHTML = '<i class="fa-solid fa-circle-check"></i> 구매 가능';
+      fill.style.width = '100%';
+      fill.style.background = 'var(--ok)';
+      msg.textContent = `지금 사도 저축 목표를 그대로 지킬 수 있어요! 구매 후에도 ${won(r.remaining)}의 여유가 남아요.`;
+    } else if (r.status === 'conditional'){
+      tag.className = 'tag tag-warn mb-4';
+      tag.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> 조건부 가능';
+      fill.style.width = Math.round(ratio*100) + '%';
+      fill.style.background = 'var(--warn)';
+      msg.textContent = `${r.monthsNeeded}개월 후 구매 시 저축 목표를 유지하면서 안전하게 구매 가능합니다! 지금 당장이 아니라 '조금만 기다리는 것'이 핵심이에요.`;
+    } else {
+      tag.className = 'tag tag-hold mb-4';
+      tag.innerHTML = '<i class="fa-solid fa-clock"></i> 보류 추천';
+      fill.style.width = Math.round(ratio*100) + '%';
+      fill.style.background = 'var(--hold)';
+      msg.textContent = `지금 무리하게 사면 저축 목표가 흔들릴 수 있어요. 예산을 조정하거나 조금 더 긴 계획으로 접근해보는 걸 추천해요.`;
+    }
+
+    document.getElementById('statNow').textContent = won(Math.max(r.avail,0));
+    document.getElementById('statShort').textContent = r.shortfall > 0 ? won(r.shortfall) : '0원';
+    document.getElementById('statMonths').textContent = r.status === 'ok' ? '지금' : `${r.monthsNeeded}개월`;
+
+    buildAlternatives(r, price, name);
+  }
+
+  function buildAlternatives(r, price, name){
+    const wrap = document.getElementById('altOptions');
+    wrap.innerHTML = '';
+    const options = [];
+
+    if (r.status === 'ok'){
+      options.push({ icon:'fa-bolt', title:'바로 구매하기',
+        desc:`오늘 결제해도 이번 달 목표엔 영향이 없어요. 남는 ${won(r.remaining)}은 다음 소비 여유로 남겨두세요.`,
+        action:'actionPurchaseNow()' });
+      options.push({ icon:'fa-piggy-bank', title:'그래도 절반만 먼저',
+        desc:`급하지 않다면 절반(${won(Math.round(price/2))})만 먼저 결제하고 나머지는 다음 달에 채워도 좋아요.`,
+        action:'actionHalfPurchase()' });
+    } else {
+      const monthsN = Math.max(r.monthsNeeded,1);
+      const perMonth = Math.max(Math.ceil((price - Math.max(r.avail,0)) / monthsN), 0);
+      const cutAmount = Math.min(r.shortfall, Math.round(state.spent*0.3)) || Math.min(r.shortfall, 100000);
+      const lowerBudget = Math.max(r.avail, 0);
+      options.push({ icon:'fa-layer-group', title:`${monthsN}개월 분할 모으기`,
+        desc:`매달 ${won(perMonth)}씩 ${monthsN}개월 모으면 저축 목표를 지키면서 ${name}을(를) 무리 없이 구매할 수 있어요.`,
+        action:`actionSetReminder(${perMonth}, ${monthsN})` });
+      options.push({ icon:'fa-utensils', title:'변동지출 줄이고 이번 달에',
+        desc:`외식·구독·쇼핑에서 ${won(cutAmount)} 정도만 줄이면 구매 시점을 앞당길 수 있어요.`,
+        action:`actionCutSpending(${cutAmount})` });
+      options.push({ icon:'fa-tags', title:'가격 낮은 대안 찾아보기',
+        desc:`목표 예산을 ${won(lowerBudget)} 선으로 낮추면 저축을 건드리지 않고 지금 구매할 수 있어요.`,
+        action:`actionLowerBudget(${lowerBudget})` });
+    }
+
+    options.forEach(o => {
+      const div = document.createElement('button');
+      div.className = 'card p-4 flex gap-3 items-start w-full text-left';
+      div.style.cursor = 'pointer';
+      div.setAttribute('onclick', o.action);
+      div.innerHTML = `
+        <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:var(--purple-mist)">
+          <i class="fa-solid ${o.icon} text-[color:var(--purple-deep)] text-[13px]"></i>
+        </div>
+        <div class="flex-1">
+          <p class="text-[13.5px] font-extrabold text-[color:var(--ink)] mb-1">${o.title}</p>
+          <p class="text-[12px] leading-relaxed text-[color:var(--ink-soft)]">${o.desc}</p>
+        </div>
+        <i class="fa-solid fa-chevron-right text-[11px] text-[color:var(--ink-faint)] mt-1.5"></i>`;
+      wrap.appendChild(div);
+    });
+  }
+
+  // ---------- alt card actions ----------
+  function actionPurchaseNow(){
+    if (!currentAnalysis) return;
+    const { name, price } = currentAnalysis;
+    openModal(`
+      <p class="text-[15px] font-extrabold text-[color:var(--ink)] mb-1">${name} 구매를 확정할까요?</p>
+      <p class="text-[12.5px] text-[color:var(--ink-soft)] mb-6">${won(price)}이(가) 이번 달 변동 지출에 기록돼요.</p>
+      <div class="flex gap-2.5">
+        <button class="btn-ghost flex-1 py-3.5 text-[14px]" onclick="closeModal()">취소</button>
+        <button class="btn-primary flex-1 py-3.5 text-[14px]" onclick="confirmPurchase()">구매 확정</button>
+      </div>`);
+  }
+  function confirmPurchase(){
+    const { name, price } = currentAnalysis;
+    state.spent += price;
+    state.expenseLog.unshift({ id: logIdSeq++, category: '구매: ' + name, emoji: '🛒', amount: price, time: '방금 전' });
+    closeModal();
+    showToast(`${name} 구매 완료! 지출에 반영했어요`, 'ok');
+    showScreen('home');
+  }
+
+  function actionHalfPurchase(){
+    if (!currentAnalysis) return;
+    const { name, price } = currentAnalysis;
+    const half = Math.round(price/2);
+    openModal(`
+      <p class="text-[15px] font-extrabold text-[color:var(--ink)] mb-1">${won(half)}만 먼저 결제할까요?</p>
+      <p class="text-[12.5px] text-[color:var(--ink-soft)] mb-6">나머지 ${won(price-half)}은 다음 달 리마인더로 등록돼요.</p>
+      <div class="flex gap-2.5">
+        <button class="btn-ghost flex-1 py-3.5 text-[14px]" onclick="closeModal()">취소</button>
+        <button class="btn-primary flex-1 py-3.5 text-[14px]" onclick="confirmHalfPurchase()">먼저 결제하기</button>
+      </div>`);
+  }
+  function confirmHalfPurchase(){
+    const { name, price } = currentAnalysis;
+    const half = Math.round(price/2);
+    state.spent += half;
+    state.expenseLog.unshift({ id: logIdSeq++, category: '구매(1/2): ' + name, emoji: '🛒', amount: half, time: '방금 전' });
+    state.reminders.push({ id: reminderIdSeq++, name: name + ' 나머지 결제', monthlyAmount: price-half, monthsTotal: 1, monthsLeft: 1 });
+    closeModal();
+    showToast(`먼저 ${won(half)} 결제 완료! 리마인더를 등록했어요`, 'ok');
+    showScreen('home');
+  }
+
+  function actionSetReminder(perMonth, months){
+    if (!currentAnalysis) return;
+    const { name } = currentAnalysis;
+    openModal(`
+      <p class="text-[15px] font-extrabold text-[color:var(--ink)] mb-1">${months}개월 저축 리마인더를 등록할까요?</p>
+      <p class="text-[12.5px] text-[color:var(--ink-soft)] mb-6">매달 ${won(perMonth)}씩 모으도록 홈 화면에 알림 카드를 띄워드려요.</p>
+      <div class="flex gap-2.5">
+        <button class="btn-ghost flex-1 py-3.5 text-[14px]" onclick="closeModal()">취소</button>
+        <button class="btn-primary flex-1 py-3.5 text-[14px]" onclick="confirmReminder(${perMonth}, ${months})">등록하기</button>
+      </div>`);
+  }
+  function confirmReminder(perMonth, months){
+    const { name } = currentAnalysis;
+    state.reminders.push({ id: reminderIdSeq++, name: name + ' 목표 저축', monthlyAmount: perMonth, monthsTotal: months, monthsLeft: months });
+    closeModal();
+    showToast('리마인더 설정 완료! 홈에서 확인하세요', 'ok');
+    showScreen('home');
+  }
+
+  function actionCutSpending(amount){
+    if (!currentAnalysis) return;
+    openModal(`
+      <p class="text-[15px] font-extrabold text-[color:var(--ink)] mb-1">변동 지출을 ${won(amount)} 줄일까요?</p>
+      <p class="text-[12.5px] text-[color:var(--ink-soft)] mb-6">이번 달 지출 예산에서 바로 차감하고 리포트를 다시 계산해요.</p>
+      <div class="flex gap-2.5">
+        <button class="btn-ghost flex-1 py-3.5 text-[14px]" onclick="closeModal()">취소</button>
+        <button class="btn-primary flex-1 py-3.5 text-[14px]" onclick="confirmCutSpending(${amount})">조정하고 재분석</button>
+      </div>`);
+  }
+  function confirmCutSpending(amount){
+    const { name, price } = currentAnalysis;
+    state.spent = Math.max(0, state.spent - amount);
+    closeModal();
+    showToast('변동지출 예산을 조정하고 다시 분석했어요', 'ok');
+    buildReport(name, price);
+  }
+
+  function actionLowerBudget(suggested){
+    if (!currentAnalysis) return;
+    const { name } = currentAnalysis;
+    openModal(`
+      <p class="text-[15px] font-extrabold text-[color:var(--ink)] mb-1">목표 예산을 낮춰볼까요?</p>
+      <p class="text-[12.5px] text-[color:var(--ink-soft)] mb-4">지금 가용액 안에서 살 수 있는 금액대로 다시 분석해요.</p>
+      <label class="flabel">새 목표 예산</label>
+      <div class="relative mb-6">
+        <input id="lowerBudgetInput" type="text" inputmode="numeric" class="field pr-10 num" value="${suggested.toLocaleString('ko-KR')}" />
+        <span class="unit-suffix">원</span>
+      </div>
+      <div class="flex gap-2.5">
+        <button class="btn-ghost flex-1 py-3.5 text-[14px]" onclick="closeModal()">취소</button>
+        <button class="btn-primary flex-1 py-3.5 text-[14px]" onclick="confirmLowerBudget()">이 금액으로 재분석</button>
+      </div>`);
+    setTimeout(() => document.getElementById('lowerBudgetInput').addEventListener('input', function(){
+      const raw = parseNum(this.value);
+      this.value = raw ? raw.toLocaleString('ko-KR') : '';
+    }), 0);
+  }
+  function confirmLowerBudget(){
+    const { name } = currentAnalysis;
+    const newPrice = parseNum(document.getElementById('lowerBudgetInput').value);
+    if (newPrice <= 0) return;
+    state.lastSim = { name, price: newPrice };
+    document.getElementById('simPrice').value = newPrice.toLocaleString('ko-KR');
+    closeModal();
+    showToast('새 예산으로 다시 분석했어요', 'ok');
+    buildReport(name, newPrice);
+  }
+
+  // ---------- screen: roadmap ----------
+  function refreshRoadmap(){
+    const r = analyze(state.lastSim.price);
+    const wrap = document.getElementById('roadmapWrap');
+    wrap.innerHTML = '<div class="roadmap-line"></div>';
+
+    const phases = [];
+    phases.push({ label:'Phase 1', status:'done', title:'이번 달 저축 목표 유지',
+      desc:`고정 지출과 저축 ${won(state.savingGoal)}을 먼저 확보한 상태예요.` });
+
+    if (r.status === 'ok'){
+      phases.push({ label:'Phase 2', status:'current', title:`${state.lastSim.name} 구매`, desc:`지금 결제해도 목표엔 영향 없어요. 바로 진행 가능!` });
+      phases.push({ label:'Phase 3', status:'next', title:'다음 목표 준비', desc:'남은 여유 자금으로 다음 저축 목표를 설정해보세요.' });
+    } else {
+      for(let m=1; m<=Math.max(r.monthsNeeded,1); m++){
+        phases.push({
+          label:`Phase ${m+1}`,
+          status: m === Math.max(r.monthsNeeded,1) ? 'current' : 'next',
+          title: m === Math.max(r.monthsNeeded,1) ? `${state.lastSim.name} 구매 시점` : `${m}개월차 자금 확보`,
+          desc: m === Math.max(r.monthsNeeded,1) ? '이 시점엔 저축 목표를 지키며 안전하게 구매할 수 있어요.' : `누적 가용액이 조금씩 쌓이는 구간이에요.`
+        });
+      }
+    }
+
+    phases.forEach((p, idx) => {
+      const isLast = idx === phases.length - 1;
+      const dotColor = p.status === 'done' ? 'var(--ok)' : (p.status === 'current' ? 'var(--purple-deep)' : 'var(--ink-faint)');
+      const dotBg = p.status === 'done' ? 'var(--ok-soft)' : (p.status === 'current' ? 'var(--purple-mist)' : 'var(--bg-grey)');
+      const row = document.createElement('div');
+      row.className = 'relative flex gap-3.5 pl-0' + (isLast ? '' : ' mb-5');
+      row.innerHTML = `
+        <div class="roadmap-dot" style="background:${dotBg}; color:${dotColor};">
+          ${p.status === 'done' ? '<i class="fa-solid fa-check text-[13px]"></i>' : `<span>${idx+1}</span>`}
+        </div>
+        <div class="pt-1.5 flex-1">
+          <p class="text-[10.5px] font-extrabold" style="color:${dotColor}">${p.label}</p>
+          <p class="text-[13.5px] font-extrabold text-[color:var(--ink)] mb-0.5">${p.title}</p>
+          <p class="text-[11.5px] text-[color:var(--ink-soft)] leading-relaxed">${p.desc}</p>
+        </div>`;
+      wrap.appendChild(row);
+    });
+  }
+
+  // ---------- screen: settings ----------
+  function saveSettings(){
+    state.income = parseNum(document.getElementById('cfgIncome').value);
+    state.fixed = parseNum(document.getElementById('cfgFixed').value);
+    state.savingGoal = parseNum(document.getElementById('cfgSaving').value);
+    state.spent = parseNum(document.getElementById('cfgSpent').value);
+    const toast = document.getElementById('savedToast');
+    toast.style.opacity = '1';
+    setTimeout(() => toast.style.opacity = '0', 1800);
+    refreshHome();
+  }
+  function confirmResetAll(){
+    openModal(`
+      <p class="text-[15px] font-extrabold text-[color:var(--ink)] mb-1">기록을 모두 초기화할까요?</p>
+      <p class="text-[12.5px] text-[color:var(--ink-soft)] mb-6">지출 기록과 리마인더가 모두 삭제돼요. 재정 기본값은 유지됩니다.</p>
+      <div class="flex gap-2.5">
+        <button class="btn-ghost flex-1 py-3.5 text-[14px]" onclick="closeModal()">취소</button>
+        <button class="w-full flex-1 py-3.5 text-[14px] font-bold rounded-2xl text-white" style="background:var(--hold)" onclick="doResetAll()">초기화</button>
+      </div>`);
+  }
+  function doResetAll(){
+    state.expenseLog = [];
+    state.reminders = [];
+    closeModal();
+    refreshHome();
+    showToast('초기화했어요', 'ok');
+  }
+
+  // ---------- init ----------
+  window.addEventListener('DOMContentLoaded', () => {
+    refreshSimPreview();
+    showScreen('home');
+  });
+</script>
+</body>
+</html>

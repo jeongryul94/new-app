@@ -1,0 +1,17 @@
+{
+  "name": "buyok-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BUY:OK - 이거 지금 사도 될까? 소비 플래너",
+  "scripts": {
+    "dev": "vercel dev",
+    "test:calc": "node scripts/test-calc.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "openai": "^4.55.0"
+  },
+  "engines": {
+    "node": "20.x"
+  }
+}

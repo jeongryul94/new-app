@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>BUY:OK — 이거 지금 사도 될까?</title>
+  <meta name="theme-color" content="#6C5CE7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BUY:OK" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="flex items-center justify-center">
+  <div class="device" id="device">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span>9:41</span>
+      <span class="flex items-center gap-1.5"><i class="fa-solid fa-signal text-[11px]"></i><i class="fa-solid fa-wifi text-[11px]"></i><i class="fa-solid fa-battery-full text-[13px]"></i></span>
+    </div>
+
+    <div class="screens" id="screens">
+      <!-- SCREEN 1: 시뮬레이터 입력 -->
+      <section class="screen" id="screen-sim">
+        <div class="px-6 pt-2 pb-6">
+          <p class="text-[13px] font-bold text-[color:var(--purple-deep)] mb-1 tracking-tight">BUY:OK</p>
+          <h1 class="text-[26px] font-extrabold text-[color:var(--ink)] leading-tight mb-2">이거 지금<br/>사도 될까?</h1>
+          <p class="text-[13.5px] text-[color:var(--ink-soft)] leading-relaxed mb-7">참지 말고 물어보세요. 목표를 지키면서<br/>살 수 있는 가장 빠른 타이밍을 찾아드릴게요.</p>
+
+          <div class="card p-5 mb-4">
+            <label class="flabel">사고 싶은 상품</label>
+            <input id="simName" type="text" class="field mb-4" placeholder="예: 맥북 프로 M3" value="맥북 프로 M3" />
+            <label class="flabel">예상 가격</label>
+            <div class="relative">
+              <input id="simPrice" type="text" inputmode="numeric" class="field pr-10 num" value="2,500,000" />
+              <span class="unit-suffix">원</span>
+            </div>
+          </div>
+
+          <div class="card p-5 mb-6">
+            <p class="text-[12.5px] font-bold text-[color:var(--ink-soft)] mb-3">현재 이번 달 상태</p>
+            <div class="flex justify-between items-center text-[13.5px] mb-2">
+              <span class="text-[color:var(--ink-soft)]">이번 달 실제 가용액</span>
+              <span class="font-bold num" id="simAvailPreview">—</span>
+            </div>
+            <div class="flex justify-between items-center text-[13.5px]">
+              <span class="text-[color:var(--ink-soft)]">누적 변동 지출</span>
+              <span class="font-bold num" id="simSpentPreview">—</span>
+            </div>
+          </div>
+
+          <button class="btn-primary w-full py-4 text-[15.5px]" onclick="runAnalysis()">
+            <i class="fa-solid fa-wand-magic-sparkles mr-2"></i>분석 시작하기
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: 홈 -->
+      <section class="screen active" id="screen-home">
+        <div class="px-6 pt-2 pb-6">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <p class="text-[12.5px] font-bold text-[color:var(--purple-deep)]">BUY:OK</p>
+              <h1 class="text-[20px] font-extrabold text-[color:var(--ink)]">안녕하세요 👋</h1>
+            </div>
+            <button class="w-10 h-10 rounded-full bg-[color:var(--purple-mist)] flex items-center justify-center text-[color:var(--purple-deep)]" onclick="showScreen('settings')">
+              <i class="fa-solid fa-gear"></i>
+            </button>
+          </div>
+
+          <div class="card p-6 mb-4 text-center">
+            <p class="text-[12.5px] font-bold text-[color:var(--ink-soft)] mb-4">이번 달 남은 소비 여력</p>
+            <div class="gauge-wrap mb-3">
+              <svg viewBox="0 0 180 180" width="180" height="180">
+                <circle cx="90" cy="90" r="80" fill="none" stroke="#F1F3F5" stroke-width="14"/>
+                <circle id="homeGaugeRing" class="liquid-mask" cx="90" cy="90" r="80" fill="none" stroke="url(#gradPurple)" stroke-width="14" stroke-linecap="round" stroke-dasharray="502.4" stroke-dashoffset="502.4"/>
+                <defs>
+                  <linearGradient id="gradPurple" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#8C7AE6"/>
+                    <stop offset="100%" stop-color="#6C5CE7"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="gauge-center">
+                <div class="wave-blob">
+                  <div class="wave-fill"></div>
+                  <div class="wave-fill slow"></div>
+                </div>
+              </div>
+            </div>
+            <p class="num text-[26px] font-extrabold text-[color:var(--ink)] leading-none" id="homeAvailAmount">0원</p>
+            <p class="text-[12px] text-[color:var(--ink-faint)] mt-1.5">저축 목표 <span id="homeSavingGoal" class="font-bold text-[color:var(--ink-soft)]">-</span> 확보 후 남은 금액</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="card p-4">
+              <p class="text-[11.5px] font-bold text-[color:var(--ink-soft)] mb-1">월 수입</p>
+              <p class="num text-[15px] font-extrabold text-[color:var(--ink)]" id="homeIncome">-</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[11.5px] font-bold text-[color:var(--ink-soft)] mb-1">고정+저축</p>
+              <p class="num text-[15px] font-extrabold text-[color:var(--ink)]" id="homeFixedSave">-</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[11.5px] font-bold text-[color:var(--ink-soft)] mb-1">누적 변동지출</p>
+              <p class="num text-[15px] font-extrabold text-[color:var(--ink)]" id="homeSpent">-</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[11.5px] font-bold text-[color:var(--ink-soft)] mb-1">다음 달 예상 가용액</p>
+              <p class="num text-[15px] font-extrabold text-[color:var(--purple-deep)]" id="homeNextAvail">-</p>
+            </div>
+          </div>
+
+          <button class="btn-primary w-full py-4 text-[15px] mb-5" onclick="showScreen('sim')">
+            <i class="fa-solid fa-magnifying-glass mr-2"></i>이거 지금 사도 될까? 분석하기
+          </button>
+
+          <div class="card p-5 mb-4">
+            <div class="flex items-center justify-between mb-3">
+              <p class="section-label mb-0">빠른 지출 추가</p>
+              <span class="text-[10.5px] font-bold text-[color:var(--ink-faint)]">탭해서 바로 기록</span>
+            </div>
+            <div class="grid grid-cols-4 gap-2.5">
+              <button class="quick-cat" onclick="openQuickAdd('식비','🍜')"><span class="emoji">🍜</span><span class="lbl">식비</span></button>
+              <button class="quick-cat" onclick="openQuickAdd('교통','🚌')"><span class="emoji">🚌</span><span class="lbl">교통</span></button>
+              <button class="quick-cat" onclick="openQuickAdd('쇼핑','🛍️')"><span class="emoji">🛍️</span><span class="lbl">쇼핑</span></button>
+              <button class="quick-cat" onclick="openQuickAdd('기타','✨')"><span class="emoji">✨</span><span class="lbl">기타</span></button>
+            </div>
+          </div>
+
+          <div id="expenseLogWrap"></div>
+          <div id="reminderWrap"></div>
+
+          <div class="card p-4 flex items-center gap-3 mt-2 cursor-pointer" onclick="showScreen('report')">
+            <div class="w-9 h-9 rounded-full bg-[color:var(--purple-mist)] flex items-center justify-center text-[color:var(--purple-deep)] flex-shrink-0">
+              <i class="fa-solid fa-clock-rotate-left text-[13px]"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] font-bold text-[color:var(--ink)] truncate" id="homeLastSimName">최근 분석: 맥북 프로 M3</p>
+              <p class="text-[11.5px] text-[color:var(--ink-faint)]">최근 리포트 다시 보기</p>
+            </div>
+            <i class="fa-solid fa-chevron-right text-[12px] text-[color:var(--ink-faint)]"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: 정밀 분석 리포트 -->
+      <section class="screen" id="screen-report">
+        <div class="px-6 pt-2 pb-6">
+          <div class="flex items-center gap-3 mb-5">
+            <button class="w-9 h-9 rounded-full bg-white shadow flex items-center justify-center text-[color:var(--ink)]" onclick="showScreen('home')">
+              <i class="fa-solid fa-chevron-left text-[13px]"></i>
+            </button>
+            <div>
+              <p class="text-[12px] font-bold text-[color:var(--ink-faint)]">정밀 분석 리포트</p>
+              <h1 class="text-[17px] font-extrabold text-[color:var(--ink)]" id="reportProductName">맥북 프로 M3</h1>
+            </div>
+          </div>
+
+          <div class="card p-6 mb-4 text-center">
+            <span class="tag mb-4" id="reportTag">판단 중</span>
+            <p class="num text-[24px] font-extrabold text-[color:var(--ink)]" id="reportPrice">2,500,000원</p>
+            <p class="text-[12px] text-[color:var(--ink-faint)] mt-1 mb-5">희망 구매 금액</p>
+
+            <div class="text-left">
+              <div class="flex justify-between text-[12px] font-bold text-[color:var(--ink-soft)] mb-1.5">
+                <span>내 가용 자금</span>
+                <span id="reportGaugeLabel">0원 / 0원</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="reportProgressFill" style="width:0%; background:var(--purple-deep);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-5 mb-4" style="background:linear-gradient(135deg,#6C5CE7,#8C7AE6); box-shadow:0 14px 28px -12px rgba(108,92,231,.55);">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i class="fa-solid fa-sparkles text-white text-[13px]"></i>
+              </div>
+              <p class="text-white text-[14px] font-semibold leading-relaxed" id="reportCoachMsg">
+                분석 결과를 기다리는 중입니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mb-5">
+            <div class="card p-3.5 text-center">
+              <p class="text-[10.5px] font-bold text-[color:var(--ink-faint)] mb-1">이번 달 가용</p>
+              <p class="num text-[13px] font-extrabold text-[color:var(--ink)]" id="statNow">-</p>
+            </div>
+            <div class="card p-3.5 text-center">
+              <p class="text-[10.5px] font-bold text-[color:var(--ink-faint)] mb-1">부족 금액</p>
+              <p class="num text-[13px] font-extrabold text-[color:var(--hold)]" id="statShort">-</p>
+            </div>
+            <div class="card p-3.5 text-center">
+              <p class="text-[10.5px] font-bold text-[color:var(--ink-faint)] mb-1">추천 대기</p>
+              <p class="num text-[13px] font-extrabold text-[color:var(--purple-deep)]" id="statMonths">-</p>
+            </div>
+          </div>
+
+          <p class="text-[13px] font-extrabold text-[color:var(--ink)] mb-3">이렇게 사보는 건 어때요? <span class="text-[11px] font-bold text-[color:var(--ink-faint)]">탭해서 바로 적용</span></p>
+          <div class="space-y-2.5 mb-2" id="altOptions"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: 재무 로드맵 (분석 탭) -->
+      <section class="screen" id="screen-roadmap">
+        <div class="px-6 pt-2 pb-6">
+          <p class="text-[12.5px] font-bold text-[color:var(--purple-deep)] mb-1">분석</p>
+          <h1 class="text-[21px] font-extrabold text-[color:var(--ink)] mb-1">재무 로드맵</h1>
+          <p class="text-[13px] text-[color:var(--ink-soft)] mb-6">목표를 지키면서 구매를 완성하는 여정이에요.</p>
+
+          <div class="card p-5 mb-6 relative overflow-hidden" id="roadmapWrap"></div>
+
+          <p class="text-[13px] font-extrabold text-[color:var(--ink)] mb-3">최근 AI 조언</p>
+          <div class="card p-5 mb-3 flex gap-3">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:var(--purple-mist)">
+              <i class="fa-solid fa-lightbulb text-[color:var(--purple-deep)] text-[14px]"></i>
+            </div>
+            <p class="text-[13px] leading-relaxed text-[color:var(--ink)] font-medium" id="adviceCard1">
+              이번 달 변동 지출을 조금만 줄이면 저축 목표도, 원하는 소비도 놓치지 않을 수 있어요.
+            </p>
+          </div>
+          <div class="card p-5 flex gap-3">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:var(--ok-soft)">
+              <i class="fa-solid fa-piggy-bank text-[color:var(--ok)] text-[14px]"></i>
+            </div>
+            <p class="text-[13px] leading-relaxed text-[color:var(--ink)] font-medium" id="adviceCard2">
+              저축 목표를 8개월째 유지 중이에요. 지금 페이스라면 목표 달성이 문제없어 보여요.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: 설정 -->
+      <section class="screen" id="screen-settings">
+        <div class="px-6 pt-2 pb-6">
+          <p class="text-[12.5px] font-bold text-[color:var(--purple-deep)] mb-1">설정</p>
+          <h1 class="text-[21px] font-extrabold text-[color:var(--ink)] mb-6">재정 기본 데이터</h1>
+
+          <div class="card p-5 mb-4 space-y-4">
+            <div>
+              <label class="flabel">월 수입</label>
+              <div class="relative"><input id="cfgIncome" type="text" inputmode="numeric" class="field pr-10 num" value="2,800,000"/><span class="unit-suffix">원</span></div>
+            </div>
+            <div>
+              <label class="flabel">고정 지출 (월세, 통신비 등)</label>
+              <div class="relative"><input id="cfgFixed" type="text" inputmode="numeric" class="field pr-10 num" value="1,500,000"/><span class="unit-suffix">원</span></div>
+            </div>
+            <div>
+              <label class="flabel">월 저축 목표</label>
+              <div class="relative"><input id="cfgSaving" type="text" inputmode="numeric" class="field pr-10 num" value="500,000"/><span class="unit-suffix">원</span></div>
+            </div>
+            <div>
+              <label class="flabel">이번 달 누적 변동 지출</label>
+              <div class="relative"><input id="cfgSpent" type="text" inputmode="numeric" class="field pr-10 num" value="480,000"/><span class="unit-suffix">원</span></div>
+            </div>
+          </div>
+
+          <div class="card p-4 mb-5 flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-[color:var(--purple-deep)] mt-0.5"></i>
+            <p class="text-[12px] leading-relaxed text-[color:var(--ink-soft)]">
+              변동 지출을 제외한 다음 달 가용액은 <span class="font-bold text-[color:var(--ink)]">월 수입 − (고정 지출 + 저축 목표)</span> 로 자동 계산돼요.
+            </p>
+          </div>
+
+          <button class="btn-primary w-full py-4 text-[15px]" onclick="saveSettings()">
+            <i class="fa-solid fa-check mr-2"></i>저장하고 반영하기
+          </button>
+
+          <button class="btn-danger-ghost w-full py-3.5 text-[13.5px] mt-3" onclick="confirmResetAll()">
+            <i class="fa-solid fa-rotate-left mr-2"></i>지출 기록·리마인더 초기화
+          </button>
+          <p class="text-center text-[12px] text-[color:var(--ok)] font-bold mt-3 opacity-0 transition-opacity" id="savedToast">저장되었습니다 ✓</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-overlay hidden" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+      <div class="modal-card" id="modalCard"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="tabbar">
+      <button class="tab-btn active" data-tab="home" onclick="showScreen('home')"><i class="fa-solid fa-house"></i>홈</button>
+      <button class="tab-btn" data-tab="roadmap" onclick="showScreen('roadmap')"><i class="fa-solid fa-chart-line"></i>분석</button>
+      <button class="tab-btn" data-tab="sim" onclick="showScreen('sim')"><i class="fa-solid fa-wand-magic-sparkles"></i>시뮬레이터</button>
+      <button class="tab-btn" data-tab="settings" onclick="showScreen('settings')"><i class="fa-solid fa-gear"></i>설정</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function (err) {
+          console.warn('SW registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
